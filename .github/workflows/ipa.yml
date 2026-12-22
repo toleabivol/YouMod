@@ -119,7 +119,18 @@ jobs:
         env:
           IPA_URL: ${{ inputs.ipa_url }}
         run: |
-          wget "$IPA_URL" --quiet --no-verbose --tries=3 --retry-connrefused -O youtube.ipa
+          curl --fail --location --silent --show-error \
+            --retry 3 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            --connect-timeout 30 \
+            --max-time 900 \
+            --output youtube.ipa \
+            --write-out '\nHTTP %{http_code}; downloaded %{size_download} bytes\n' \
+            "$IPA_URL"
+
+          test -s youtube.ipa
+          file youtube.ipa
 
       - name: Validate IPA
         run: |
